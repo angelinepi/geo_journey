@@ -68,6 +68,7 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 - Couches `stops` et `routes` ajoutées au projet (`QgsProject.instance().addMapLayer`) — fait par l'utilisatrice.
 - **SRC des coordonnées** : le modèle avait le SRC cible de « Create points layer XY columns » figé en EPSG:2154, donc les degrés étaient lus comme des mètres (points dans l'océan). Ajout du paramètre de modèle `input_crs` branché sur `TARGET_CRS` ; la reprojection en Lambert-93 est faite par « Reproject layer input ». Dans la fenêtre : sélecteur de SRC pré-rempli par `suggest_crs()`, modifiable par l'utilisatrice.
 - Modèle : « Apply routes style » prenait la sortie `NON_MATCHING` de la jointure au lieu de `OUTPUT` → corrigé (le style flèches s'applique bien aux routes).
+- Fichiers vides `git` et `FETCH_HEAD` supprimés (résidus d'une commande mal tapée) ; `.gitignore` : `__pycache__/`, `.vscode/`.
 - Tests unitaires et d'intégration ajoutés (voir « Lancer les tests »).
 - Modifications du modèle faites en PyQGIS (`model.toFile`) : QGIS réécrit tout le fichier .model3 (ordre des attributs XML), d'où un gros diff.
 
@@ -80,8 +81,6 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 4. Supprimer le code de débogage (`print` des paramètres du modèle) une fois que tout fonctionne.
 5. `pb_tool.cfg` : renseigner `extra_dirs: model styles`.
 6. `metadata.txt` ligne 42 : « Category of the plugin… » n'est pas commentée → ajouter `#` devant.
-7. Supprimer les fichiers vides `git` et `FETCH_HEAD` à la racine (créés par erreur).
-8. Ajouter `__pycache__/` et `.vscode/` au `.gitignore`.
 
 ### Points de vigilance
 - Le SRC d'un CSV est celui de ses coordonnées, pas celui du projet : ne jamais utiliser le SRC du projet par défaut (cas réel : projet en 2154, CSV en degrés).
