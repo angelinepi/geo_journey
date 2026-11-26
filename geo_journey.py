@@ -78,6 +78,11 @@ class GeoJourney:
         self.routes_styles = os.path.join(
             self.plugin_dir,
             'styles',
+            'arrows_routes_model_geojourney.qml'
+        )
+        self.stops_styles = os.path.join(
+            self.plugin_dir,
+            'styles',
             'label_yellow_stops_model_geojourney.qml'
         )
 
