@@ -14,6 +14,9 @@
   - Piste : c'est faisable. Les routes ont déjà un champ `step` (calculé par le modèle, `@row_number + 1`). Deux options : (1) ajouter l'étiquetage sur `step` dans `styles/arrows_routes_model_geojourney.qml` (le plus simple, rien à coder) ; (2) le régler en Python après `processing.run` (`QgsPalLayerSettings` + `QgsVectorLayerSimpleLabeling`), avec une case à cocher dans la fenêtre pour l'activer ou non.
   - Lui demander si elle a encore son projet / style d'essai, pour reprendre son rendu.
   - Une fois traité, retirer ce point de cette section.
+- **(noté le 2026-11-26) Vérifier le connecteur Notion** (`/mcp` → « claude.ai Notion »), lire la page Notion de référence, puis y ajouter :
+  - la **méthode de création** de ce plugin, retrouvée dans l'historique Git : 1) chaîne de traitement dans le modeleur graphique ; 2) squelette généré par l'extension **Plugin Builder 3** (*Extensions → Plugin Builder → Plugin Builder 3*, 15/08, commit `5b2c5a7`) ; 3) copie du `.model3` dans `model/` ; 4) chargement direct du modèle avec `QgsProcessingModelAlgorithm().fromFile()` (pas d'export Python du modèle) ; 5) interface et `processing.run`.
+  - les fichiers générés par Plugin Builder et leur utilité : `Makefile` et `pb_tool.cfg` (déploiement / zip, doublons, à mettre à jour le jour du partage, garder un seul outil, plutôt pb_tool), `pylintrc` (réglages de Pylint, à garder), `test/`, `i18n/`, `help/`, `scripts/` (exemples types).
 
 ## Le projet
 
