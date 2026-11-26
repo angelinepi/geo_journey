@@ -1,0 +1,98 @@
+# coding=utf-8
+"""Test d'intégration du modèle geo_journey.model3 avec donnees_tests/data_1.csv."""
+
+import os
+import unittest
+
+from .qgis_setup import start_qgis, PLUGIN_DIR, TEST_DATA_DIR
+
+start_qgis()
+
+import processing  # noqa: E402
+from qgis.core import (QgsProcessingModelAlgorithm, QgsVectorLayer,  # noqa: E402
+                       QgsCoordinateReferenceSystem, QgsPointXY, QgsGeometry)
+
+MODEL_PATH = os.path.join(PLUGIN_DIR, 'model', 'geo_journey.model3')
+STYLES_DIR = os.path.join(PLUGIN_DIR, 'styles')
+# Emprise large en Lambert-93 couvrant la France et le sud de l'Angleterre
+L93_BOX = (-500000, 5500000, 1500000, 7500000)
+PARIS_L93 = QgsPointXY(652469, 6862035)
+
+
+def symbol_layer_types(symbol):
+    """Liste récursive des types de couches de symbole (sous-symboles inclus)."""
+    types = []
+    for sl in symbol.symbolLayers():
+        types.append(sl.layerType())
+        if sl.subSymbol() is not None:
+            types.extend(symbol_layer_types(sl.subSymbol()))
+    return types
+
+
+class ModelTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.model = QgsProcessingModelAlgorithm()
+        assert cls.model.fromFile(MODEL_PATH), 'Modèle introuvable : ' + MODEL_PATH
+        path = os.path.join(TEST_DATA_DIR, 'data_1.csv').replace('\\', '/')
+        cls.csv = QgsVectorLayer('file:///{}?delimiter=,&detectTypes=yes'.format(path),
+                                 'data_1', 'delimitedtext')
+        cls.result = processing.run(cls.model, {
+            'journey_csv_file': cls.csv,
+            'ordered_field_name_of_a_journey': 'ordre',
+            'booleen_field_name_for_movement': 'mouvement',
+            'label_field': 'etiquette',
+            'input_crs': QgsCoordinateReferenceSystem('EPSG:4326'),
+            'routes_qml_style_file': os.path.join(STYLES_DIR, 'arrows_routes_model_geojourney.qml'),
+            'stops_qml_style_file': os.path.join(STYLES_DIR, 'label_yellow_stops_model_geojourney.qml'),
+            'routes': 'TEMPORARY_OUTPUT',
+            'stops': 'TEMPORARY_OUTPUT',
+        })
+        cls.routes = cls.result['routes']
+        cls.stops = cls.result['stops']
+
+    def test_model_has_input_crs_parameter(self):
+        param = self.model.parameterDefinition('input_crs')
+        self.assertIsNotNone(param)
+        self.assertEqual(param.type(), 'crs')
+
+    def test_outputs_are_layers(self):
+        self.assertIsInstance(self.routes, QgsVectorLayer)
+        self.assertIsInstance(self.stops, QgsVectorLayer)
+
+    def test_one_stop_per_csv_row(self):
+        self.assertEqual(self.stops.featureCount(), self.csv.featureCount())
+
+    def test_routes_not_empty(self):
+        self.assertGreater(self.routes.featureCount(), 0)
+
+    def test_outputs_in_lambert93(self):
+        self.assertEqual(self.stops.crs().authid(), 'EPSG:2154')
+        self.assertEqual(self.routes.crs().authid(), 'EPSG:2154')
+
+    def test_stops_are_really_in_lambert93(self):
+        """Les degrés doivent avoir été reprojetés (et non lus comme des mètres)."""
+        ext = self.stops.extent()
+        xmin, ymin, xmax, ymax = L93_BOX
+        self.assertGreaterEqual(ext.xMinimum(), xmin)
+        self.assertGreaterEqual(ext.yMinimum(), ymin)
+        self.assertLessEqual(ext.xMaximum(), xmax)
+        self.assertLessEqual(ext.yMaximum(), ymax)
+
+    def test_paris_is_at_the_right_place(self):
+        paris = [f for f in self.stops.getFeatures() if f['etiquette'] == 'Paris']
+        self.assertTrue(paris)
+        distance = paris[0].geometry().distance(QgsGeometry.fromPointXY(PARIS_L93))
+        self.assertLess(distance, 5000)  # moins de 5 km
+
+    def test_routes_have_arrow_style(self):
+        symbol = self.routes.renderer().symbol()
+        self.assertIn('ArrowLine', symbol_layer_types(symbol))
+
+    def test_stops_have_labels(self):
+        self.assertTrue(self.stops.labelsEnabled())
+
+
+if __name__ == '__main__':
+    unittest.main()
