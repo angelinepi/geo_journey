@@ -22,7 +22,7 @@
  ***************************************************************************/
 """
 from qgis.PyQt.QtCore import QLocale, QTranslator, QCoreApplication
-from qgis.core import QgsSettings, QgsProcessingModelAlgorithm, QgsVectorLayer
+from qgis.core import QgsSettings, QgsProcessingModelAlgorithm
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 import processing
@@ -75,11 +75,6 @@ class GeoJourney:
         )
 
         #Styles
-        self.routes_styles = os.path.join(
-            self.plugin_dir,
-            'styles',
-            'arrows_routes_model_geojourney.qml'
-        )
         self.routes_styles = os.path.join(
             self.plugin_dir,
             'styles',
