@@ -181,7 +181,7 @@ class GeoJourney:
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
         self.add_action(
             icon_path,
-            text=self.tr(u'Génère des routes à partir de points'),
+            text=self.tr(u'GeoJourney : Génère des routes à partir de points'),
             callback=self.run,
             parent=self.iface.mainWindow())
 
