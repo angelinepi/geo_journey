@@ -1,2 +1,6 @@
 FETCH_HEAD
 git
+
+# Python / éditeur
+__pycache__/
+.vscode/
