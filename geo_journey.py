@@ -22,7 +22,7 @@
  ***************************************************************************/
 """
 from qgis.PyQt.QtCore import QLocale, QTranslator, QCoreApplication
-from qgis.core import QgsSettings, QgsProcessingModelAlgorithm
+from qgis.core import QgsSettings, QgsProcessingModelAlgorithm, QgsProject
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 import processing
@@ -238,6 +238,7 @@ class GeoJourney:
                 'journey_csv_file': self.dlg.input_layer,
                 'ordered_field_name_of_a_journey': field_step,
                 'booleen_field_name_for_movement': field_movement,
+                'input_crs': self.dlg.crsmQgsProjectionSelectionWidget.crs(),
                 'routes_qml_style_file': self.routes_styles,
                 'stops_qml_style_file': self.stops_styles,
                 'routes': 'TEMPORARY_OUTPUT',
@@ -245,3 +246,5 @@ class GeoJourney:
             }
             result = processing.run(model, params)
             print(result)
+            QgsProject.instance().addMapLayer(result['stops'])
+            QgsProject.instance().addMapLayer(result['routes'])

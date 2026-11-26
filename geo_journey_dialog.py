@@ -26,7 +26,9 @@ import os
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
-from qgis.core import QgsVectorLayer
+from qgis.core import QgsVectorLayer, QgsProject, QgsCoordinateReferenceSystem
+
+from .crs_utils import suggest_crs, WGS84
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(
@@ -48,6 +50,7 @@ class GeoJourneyDialog(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.input_layer = None
         self.setupUi(self)
+        self.crsmQgsProjectionSelectionWidget.setCrs(QgsCoordinateReferenceSystem(WGS84))
         self.inputmQgsFileWidget.fileChanged.connect(self.update_fields)
 
     def read_file(self, input_file : str) :
@@ -77,4 +80,7 @@ class GeoJourneyDialog(QtWidgets.QDialog, FORM_CLASS):
             print("Couche valide :", self.input_layer.isValid())
             self.stepmFieldComboBox.setLayer(self.input_layer)
             self.movementmFieldComboBox.setLayer(self.input_layer)
+            # SRC proposé : l'utilisateur peut le corriger dans la fenêtre
+            self.crsmQgsProjectionSelectionWidget.setCrs(
+                suggest_crs(self.input_layer, project_crs=QgsProject.instance().crs()))
             return
