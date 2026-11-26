@@ -25,7 +25,9 @@ Fichiers clés :
 
 Branche de travail : `feature/modeleur` (→ `develop` → `main`).
 
-Document d'apprentissage (fonctionnement des plugins, leçons des bugs, check-list) : https://claude.ai/artifact/2JN6bB8SAWDQY9SP76XWPf
+Document d'apprentissage (fonctionnement des plugins, leçons des bugs, check-list) :
+- **Version de référence : Notion** → https://app.notion.com/p/angeline-pinilo/Comprendre-les-plugins-QGIS-en-Python-exemple-avec-GeoJourney-424e7f2892d580b2a79cf601d9311f58 (connecteur Notion de claude.ai). Le mettre à jour quand on apprend quelque chose de nouveau (nouveau bug, nouvelle notion).
+- Brouillon d'origine (ne plus mettre à jour) : https://claude.ai/artifact/2JN6bB8SAWDQY9SP76XWPf
 
 ## Environnement (à refaire sur chaque nouvelle machine)
 
