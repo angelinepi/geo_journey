@@ -25,6 +25,8 @@ Fichiers clés :
 
 Branche de travail : `feature/modeleur` (→ `develop` → `main`).
 
+Document d'apprentissage (fonctionnement des plugins, leçons des bugs, check-list) : https://claude.ai/artifact/2JN6bB8SAWDQY9SP76XWPf
+
 ## Environnement (à refaire sur chaque nouvelle machine)
 
 1. QGIS 3.44 : *Préférences → Options… → Système → Environnement* : cocher « Utiliser des variables personnalisées », ajouter `QGIS_PLUGINPATH` = dossier **parent** du dépôt (ex. `D:\REPO`). Redémarrer QGIS.
@@ -41,6 +43,7 @@ Depuis le dossier **parent** du plugin (`D:\REPO`), avec le Python de QGIS (Powe
 & "C:\Program Files\QGIS 3.44.8in\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
 ```
 (22 tests OK au 2026-11-26. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
+`test_model.py` et `test_data_1_csv` ont besoin de `donnees_tests/data_1.csv`, qui n'est **pas versionné** (choix de l'utilisatrice) : sur une autre machine, copier le fichier ou ces tests échoueront.
 Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `test_init.py`...) n'ont pas été adaptés.
 
 ## Avancement
