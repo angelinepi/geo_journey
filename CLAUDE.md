@@ -8,6 +8,13 @@
 - Répondre en français, guider pas à pas, toujours donner le chemin exact dans l'interface (menu → onglet → section → champ).
 - L'utilisatrice est à l'aise en Python et SIG, débutante en plugins QGIS / Qt.
 
+## À rappeler à l'utilisatrice en début de prochaine session
+
+- **(noté le 2026-11-26) Étiquettes numérotant les étapes des routes.** Lors de ses premiers essais de mise en forme, elle avait des étiquettes qui numérotaient chaque étape (route) entre deux points. Elle aimerait que le plugin applique directement ce genre de mise en forme. À étudier ensemble.
+  - Piste : c'est faisable. Les routes ont déjà un champ `step` (calculé par le modèle, `@row_number + 1`). Deux options : (1) ajouter l'étiquetage sur `step` dans `styles/arrows_routes_model_geojourney.qml` (le plus simple, rien à coder) ; (2) le régler en Python après `processing.run` (`QgsPalLayerSettings` + `QgsVectorLayerSimpleLabeling`), avec une case à cocher dans la fenêtre pour l'activer ou non.
+  - Lui demander si elle a encore son projet / style d'essai, pour reprendre son rendu.
+  - Une fois traité, retirer ce point de cette section.
+
 ## Le projet
 
 Plugin QGIS qui génère des routes à partir de points (CSV d'un voyage) et produit une carte de voyage.
