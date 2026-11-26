@@ -234,10 +234,14 @@ class GeoJourney:
                     param.description()
                 )
 
-            processing.run(model, {
-                'journey_csv_file': input_file,
-                'ordered_field_name_of_a_journey' : field_step,
-                'booleen_field_name_for_movement' : field_movement,
-                # ... autres paramètres, cf. noms via param.name()
-            })
-
+            params = {
+                'journey_csv_file': self.dlg.input_layer,
+                'ordered_field_name_of_a_journey': field_step,
+                'booleen_field_name_for_movement': field_movement,
+                'routes_qml_style_file': self.routes_styles,
+                'stops_qml_style_file': self.stops_styles,
+                'routes': 'TEMPORARY_OUTPUT',
+                'stops': 'TEMPORARY_OUTPUT',
+            }
+            result = processing.run(model, params)
+            print(result)
