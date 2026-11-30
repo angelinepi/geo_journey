@@ -25,7 +25,7 @@ Fichiers clés :
 - [geo_journey_dialog_base.ui](geo_journey_dialog_base.ui) — interface (Qt Designer) : `inputmQgsFileWidget`, `stepmFieldComboBox`, `movementmFieldComboBox`, `crsmQgsProjectionSelectionWidget`
 - [crs_utils.py](crs_utils.py) — `suggest_crs()` : SRC de la couche > EPSG:4326 si x/y ressemblent à des degrés > SRC du projet > EPSG:4326
 - [model/geo_journey.model3](model/geo_journey.model3) — modèle Processing. Paramètres : `journey_csv_file`, `ordered_field_name_of_a_journey`, `booleen_field_name_for_movement`, `label_field`, `input_crs` (SRC des colonnes x/y, défaut EPSG:4326), `routes_qml_style_file`, `stops_qml_style_file` ; sorties : `routes`, `stops` (toujours en EPSG:2154). Les noms de colonnes `x`/`y` sont figés dans le modèle.
-- [test/](test/) — tests : `test_crs_utils.py`, `test_model.py` (intégration du modèle avec `data_1.csv`), `qgis_setup.py` (démarrage de QGIS)
+- [test/](test/) — tests : `test_crs_utils.py`, `test_model.py` (intégration du modèle avec `data_1.csv`), `test_model_steps.py` (numérotation des étapes, sans fichier de données), `qgis_setup.py` (démarrage de QGIS)
 - [styles/](styles/) — `arrows_routes_model_geojourney.qml`, `label_yellow_stops_model_geojourney.qml`, `label_blue_stops_model_geojourney.qml`
 - [donnees_tests/data_1.csv](donnees_tests/data_1.csv) — données de test
 
@@ -47,9 +47,9 @@ Document d'apprentissage (fonctionnement des plugins, leçons des bugs, check-li
 
 Depuis le dossier **parent** du plugin (`D:\REPO`), avec le Python de QGIS (PowerShell) :
 ```
-& "C:\Program Files\QGIS 3.44.8\bin\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
+& "C:\Program Files\QGIS 3.44.8\bin\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model geo_journey.test.test_model_steps -v
 ```
-(23 tests OK au 2026-11-30. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
+(31 tests OK au 2026-11-30. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
 `test_model.py` et `test_data_1_csv` ont besoin de `donnees_tests/data_1.csv`, qui n'est **pas versionné** (choix de l'utilisatrice) : sur une autre machine, copier le fichier ou ces tests échoueront.
 Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `test_init.py`...) n'ont pas été adaptés.
 
@@ -75,16 +75,13 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 - 2026-11-30 : 6 routes sur 8 segments avec `data_1.csv`, c'est le résultat attendu : les trajets vers Birmingham et Annecy ont `mouvement = 0`.
 - 2026-11-30 : commande des tests réparée dans ce fichier (`\b` y était devenu un caractère invisible) ; 22 tests OK.
 - 2026-11-30 : **étiquettes numérotant les routes**. Elles existaient dans le style, mais utilisaient `order`, un champ absent des routes ; remplacé par `step` dans `styles/arrows_routes_model_geojourney.qml`. Test ajouté (23 tests OK). Rendu vérifié sur une image générée hors de l'interface QGIS : numéros 1 à 6 visibles.
+- 2026-11-30 : **bug des étapes corrigé dans le modeleur par l'utilisatrice** (commit `18c70fe`). La jointure comparait `step` (numéro du segment) à `ordre - 1` : 0 route avec 10, 20, 30…, et routes associées au mauvais point avec un départ à 0 ou une étape manquante. Le bloc « Calculate rank » calcule maintenant `rank` (position du point dans le voyage) avant le filtre, avec `array_find(array_sort(array_agg(...)), ...) + 1` ; « points to path » trie sur `"rank"` et « reorder_1 » utilise `"rank" - 1`. Tests ajoutés dans `test/test_model_steps.py` (31 tests OK) ; ils échouent bien avec l'ancien modèle.
 
 ### À faire
 (liste revue le 2026-11-30)
 1. Tester le plugin depuis l'interface QGIS (SRC, styles, étiquettes, position des points, nouvelle icône).
 2. Étiquettes des routes (facultatif) : ajuster leur position (avec `data_1.csv`, le 3 est sur un croisement et le 4 près d'autres flèches) ; case à cocher pour les afficher ou non.
-3. **Bug : 0 route si l'étape ne suit pas 1, 2, 3…** (testé avec 10, 20, 30… : 9 arrêts, 0 route, sans erreur). Cause : la jointure compare `step` (numéro de ligne) à `step_2` (`ordre - 1`). D'autres numérotations (départ à 0, étape manquante) associent des routes au mauvais point. **Correction en cours par l'utilisatrice dans le modeleur** (guidée le 2026-11-30), essayée avec succès sur une copie temporaire du modèle (8 cas, dont des lignes mélangées) :
-   - après « Spatial index on input », ajouter une Calculatrice de champ « Calculer le rang » : champ `rang` (Entier 32 bits), formule `array_find(array_sort(array_agg(attribute(@ordered_field_name_of_a_journey))), attribute(@ordered_field_name_of_a_journey)) + 1` ;
-   - « points to path » : entrée = « Calculer le rang », ordre = `"rang"` ; « filter_movement_is_true » : entrée = « Calculer le rang » ; « reorder_1 » : formule = `"rang" - 1` ;
-   - ne pas remplacer cette formule par « Ordonner par expression » avec `attribute(@...)` puis `@row_number` : numéros inversés quand les lignes du CSV étaient inversées ;
-   - ensuite, ajouter les tests (10, 20, 30… ; départ à 0 ; étape manquante ; lignes mélangées). Étapes en double : non gérées.
+3. Étapes en double : deux points qui ont la même étape ont le même rang, et les routes peuvent être fausses → afficher un avertissement.
 4. Combo « Movement » : présélectionner `mouvement` si le champ existe (elle prend `ordre` par défaut).
 5. Fichier illisible : `run()` vérifie le chemin, mais pas `input_layer` (qui peut être `None`) → afficher un message. Faire de même s'il manque `x` ou `y`, et gérer les CSV à `;` (testé : erreur « X field "x" does not exist »).
 6. Champ d'étiquette : ajouter une combo ne suffit pas, car les styles des arrêts utilisent directement `etiquette` et `show_label` → à adapter aussi. Éventuellement, choix du style jaune / bleu.
@@ -92,9 +89,13 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 8. Éventuellement, rendre les colonnes `x`/`y` paramétrables (combos X / Y).
 9. Supprimer les `print` de débogage (`geo_journey.py`, `geo_journey_dialog.py`).
 10. `metadata.txt` ligne 43 : « Category of the plugin… » n'est pas commentée → ajouter `#` devant (`category=Vector`, ligne 44, est correct).
-11. Fichiers locaux : `Makefile` et `pb_tool.cfg` ne sont plus suivis par Git (commit `4453f89`), mais sont encore sur le disque et absents du `.gitignore` → les ignorer ou les supprimer. `i18n/en.qm` est vide (0 octet, pas une traduction) → à supprimer. `icon_color.png` : décider s'il faut l'ajouter à Git.
+11. Fichiers locaux (`Makefile` et `pb_tool.cfg` : réglé, non suivis et dans le `.gitignore`) : `i18n/en.qm` est vide (0 octet, pas une traduction) → à supprimer. `icon_color.png` : décider s'il faut l'ajouter à Git.
 12. Avant de partager : choisir zip manuel ou `pb_tool` (dans ce cas, `extra_dirs: model styles` et `crs_utils.py` dans `python_files`), puis tester le zip sans `QGIS_PLUGINPATH`. Compléter le README, puis fusionner `feature/modeleur` → `develop` → `main`.
 
 ### Points de vigilance
 - Le SRC d'un CSV est celui de ses coordonnées, pas celui du projet : ne jamais utiliser le SRC du projet par défaut (cas réel : projet en 2154, CSV en degrés).
 - La lecture CSV utilise `delimiter=,` : un CSV à `;` ne sera pas lu correctement.
+- Modeleur, bloc filtre : garder **Sortie finale** décochée pour `moveTrue`. Sinon, valider le bloc peut ajouter une sortie au modèle, que `run()` ne fournit pas (erreur « Impossible de créer la couche de destination pour output_movetrue »).
+- Expressions : `"rank"` donne la valeur du champ. `attribute("rank")` cherche un champ dont le nom est cette valeur → `NULL`, donc pas de tri et aucune erreur. « Valider le modèle » ne détecte pas ce problème : tester avec des lignes mélangées.
+- Ne pas remplacer le calcul de `rank` par « Ordonner par expression » avec `attribute(@...)` puis `@row_number` : numéros inversés quand les lignes du CSV étaient inversées.
+- PyQGIS : garder le modèle dans une variable quand on lit ses paramètres (`load_model().destinationParameterDefinitions()` faisait planter Python pendant les tests).
