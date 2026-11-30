@@ -80,7 +80,11 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 (liste revue le 2026-11-30)
 1. Tester le plugin depuis l'interface QGIS (SRC, styles, étiquettes, position des points, nouvelle icône).
 2. Étiquettes des routes (facultatif) : ajuster leur position (avec `data_1.csv`, le 3 est sur un croisement et le 4 près d'autres flèches) ; case à cocher pour les afficher ou non.
-3. **Bug : 0 route si l'étape ne suit pas 1, 2, 3…** (testé avec 10, 20, 30… : 9 arrêts, 0 route, sans erreur). Cause : la jointure compare `step` (numéro de ligne) à `step_2` (`ordre - 1`). À corriger dans le modèle, avec un test.
+3. **Bug : 0 route si l'étape ne suit pas 1, 2, 3…** (testé avec 10, 20, 30… : 9 arrêts, 0 route, sans erreur). Cause : la jointure compare `step` (numéro de ligne) à `step_2` (`ordre - 1`). D'autres numérotations (départ à 0, étape manquante) associent des routes au mauvais point. **Correction en cours par l'utilisatrice dans le modeleur** (guidée le 2026-11-30), essayée avec succès sur une copie temporaire du modèle (8 cas, dont des lignes mélangées) :
+   - après « Spatial index on input », ajouter une Calculatrice de champ « Calculer le rang » : champ `rang` (Entier 32 bits), formule `array_find(array_sort(array_agg(attribute(@ordered_field_name_of_a_journey))), attribute(@ordered_field_name_of_a_journey)) + 1` ;
+   - « points to path » : entrée = « Calculer le rang », ordre = `"rang"` ; « filter_movement_is_true » : entrée = « Calculer le rang » ; « reorder_1 » : formule = `"rang" - 1` ;
+   - ne pas remplacer cette formule par « Ordonner par expression » avec `attribute(@...)` puis `@row_number` : numéros inversés quand les lignes du CSV étaient inversées ;
+   - ensuite, ajouter les tests (10, 20, 30… ; départ à 0 ; étape manquante ; lignes mélangées). Étapes en double : non gérées.
 4. Combo « Movement » : présélectionner `mouvement` si le champ existe (elle prend `ordre` par défaut).
 5. Fichier illisible : `run()` vérifie le chemin, mais pas `input_layer` (qui peut être `None`) → afficher un message. Faire de même s'il manque `x` ou `y`, et gérer les CSV à `;` (testé : erreur « X field "x" does not exist »).
 6. Champ d'étiquette : ajouter une combo ne suffit pas, car les styles des arrêts utilisent directement `etiquette` et `show_label` → à adapter aussi. Éventuellement, choix du style jaune / bleu.
