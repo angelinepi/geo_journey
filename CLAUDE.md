@@ -50,7 +50,7 @@ Document d'apprentissage (fonctionnement des plugins, leçons des bugs, check-li
 
 Depuis le dossier **parent** du plugin (`D:\REPO`), avec le Python de QGIS (PowerShell) :
 ```
-& "C:\Program Files\QGIS 3.44.8bin\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
+& "C:\Program Files\QGIS 3.44.8\bin\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
 ```
 (22 tests OK au 2026-11-30. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
 `test_model.py` et `test_data_1_csv` ont besoin de `donnees_tests/data_1.csv`, qui n'est **pas versionné** (choix de l'utilisatrice) : sur une autre machine, copier le fichier ou ces tests échoueront.
