@@ -79,7 +79,7 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 
 ### À faire
 (liste revue le 2026-11-30)
-1. Tester le plugin depuis l'interface QGIS (SRC, styles, étiquettes, position des points, nouvelle icône).
+1. Tests dans l'interface QGIS : `data_10.csv` (étapes 10, 20, 30…) fonctionne, confirmé par l'utilisatrice le 2026-11-30. Reste à confirmer : `data_1.csv`, position des points sur un fond de carte, nouvelle icône.
 2. Étiquettes des routes (facultatif) : ajuster leur position (avec `data_1.csv`, le 3 est sur un croisement et le 4 près d'autres flèches) ; case à cocher pour les afficher ou non.
 3. Étapes en double : deux points qui ont la même étape ont le même rang, et les routes peuvent être fausses → afficher un avertissement.
 4. Combo « Movement » : présélectionner `mouvement` si le champ existe (elle prend `ordre` par défaut).
