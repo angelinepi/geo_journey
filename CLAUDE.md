@@ -10,9 +10,6 @@
 
 ## À rappeler à l'utilisatrice en début de prochaine session
 
-- **(noté le 2026-11-26) Étiquettes numérotant les étapes des routes.** Lors de ses premiers essais de mise en forme, elle avait des étiquettes qui numérotaient chaque étape (route) entre deux points. Elle aimerait que le plugin applique directement ce genre de mise en forme. À étudier ensemble.
-  - **Constat du 2026-11-30** : les étiquettes existent déjà et sont activées dans `styles/arrows_routes_model_geojourney.qml`, mais elles utilisent le champ `order`, absent des routes (le champ s'appelle `step`). Piste : remplacer `fieldName="order"` par `fieldName="step"`, puis vérifier le rendu dans QGIS. Case à cocher pour les activer ou non : facultative, plus tard.
-  - Une fois traité, retirer ce point de cette section.
 - **(noté le 2026-11-26) Vérifier le connecteur Notion** (`/mcp` → « claude.ai Notion »), lire la page Notion de référence, puis y ajouter :
   - la **méthode de création** de ce plugin, retrouvée dans l'historique Git : 1) chaîne de traitement dans le modeleur graphique ; 2) squelette généré par l'extension **Plugin Builder 3** (*Extensions → Plugin Builder → Plugin Builder 3*, 15/08, commit `5b2c5a7`) ; 3) copie du `.model3` dans `model/` ; 4) chargement direct du modèle avec `QgsProcessingModelAlgorithm().fromFile()` (pas d'export Python du modèle) ; 5) interface et `processing.run`.
   - les fichiers générés par Plugin Builder et leur utilité : `Makefile` et `pb_tool.cfg` (déploiement / zip, doublons, à mettre à jour le jour du partage, garder un seul outil, plutôt pb_tool), `pylintrc` (réglages de Pylint, facultatif et ancien ; non versionné depuis le 2026-11-30), `test/`, `i18n/`, `help/`, `scripts/` (exemples types).
@@ -52,7 +49,7 @@ Depuis le dossier **parent** du plugin (`D:\REPO`), avec le Python de QGIS (Powe
 ```
 & "C:\Program Files\QGIS 3.44.8\bin\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
 ```
-(22 tests OK au 2026-11-30. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
+(23 tests OK au 2026-11-30. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
 `test_model.py` et `test_data_1_csv` ont besoin de `donnees_tests/data_1.csv`, qui n'est **pas versionné** (choix de l'utilisatrice) : sur une autre machine, copier le fichier ou ces tests échoueront.
 Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `test_init.py`...) n'ont pas été adaptés.
 
@@ -77,11 +74,12 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 - 2026-11-30 (utilisatrice) : `Makefile` et `pb_tool.cfg` retirés du suivi Git, `category=Vector` dans `metadata.txt`, nouvelle icône.
 - 2026-11-30 : 6 routes sur 8 segments avec `data_1.csv`, c'est le résultat attendu : les trajets vers Birmingham et Annecy ont `mouvement = 0`.
 - 2026-11-30 : commande des tests réparée dans ce fichier (`\b` y était devenu un caractère invisible) ; 22 tests OK.
+- 2026-11-30 : **étiquettes numérotant les routes**. Elles existaient dans le style, mais utilisaient `order`, un champ absent des routes ; remplacé par `step` dans `styles/arrows_routes_model_geojourney.qml`. Test ajouté (23 tests OK). Rendu vérifié sur une image générée hors de l'interface QGIS : numéros 1 à 6 visibles.
 
 ### À faire
 (liste revue le 2026-11-30)
-1. Étiquettes des routes : `order` → `step` dans le style (voir « À rappeler »).
-2. Tester le plugin depuis l'interface QGIS (SRC, styles, étiquettes, position des points, nouvelle icône).
+1. Tester le plugin depuis l'interface QGIS (SRC, styles, étiquettes, position des points, nouvelle icône).
+2. Étiquettes des routes (facultatif) : ajuster leur position (avec `data_1.csv`, le 3 est sur un croisement et le 4 près d'autres flèches) ; case à cocher pour les afficher ou non.
 3. **Bug : 0 route si l'étape ne suit pas 1, 2, 3…** (testé avec 10, 20, 30… : 9 arrêts, 0 route, sans erreur). Cause : la jointure compare `step` (numéro de ligne) à `step_2` (`ordre - 1`). À corriger dans le modèle, avec un test.
 4. Combo « Movement » : présélectionner `mouvement` si le champ existe (elle prend `ordre` par défaut).
 5. Fichier illisible : `run()` vérifie le chemin, mais pas `input_layer` (qui peut être `None`) → afficher un message. Faire de même s'il manque `x` ou `y`, et gérer les CSV à `;` (testé : erreur « X field "x" does not exist »).

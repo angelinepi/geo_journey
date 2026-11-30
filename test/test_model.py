@@ -90,6 +90,14 @@ class ModelTest(unittest.TestCase):
         symbol = self.routes.renderer().symbol()
         self.assertIn('ArrowLine', symbol_layer_types(symbol))
 
+    def test_routes_are_labelled_with_step(self):
+        """Chaque route doit afficher son numéro d'étape (champ présent dans la couche)."""
+        self.assertTrue(self.routes.labelsEnabled())
+        settings = self.routes.labeling().settings()
+        self.assertEqual(settings.fieldName, 'step')
+        self.assertFalse(settings.isExpression)
+        self.assertIn('step', self.routes.fields().names())
+
     def test_stops_have_labels(self):
         self.assertTrue(self.stops.labelsEnabled())
 
