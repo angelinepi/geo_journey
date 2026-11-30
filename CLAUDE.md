@@ -83,7 +83,7 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 3b. Les colonnes `x`/`y` sont figées dans le modèle : éventuellement les rendre paramétrables (combos X / Y).
 3c. Ajouter dans Qt Designer une combo pour le champ d'étiquette (`label_field`), et éventuellement un choix de style (jaune / bleu).
 4. Supprimer le code de débogage (`print` des paramètres du modèle) une fois que tout fonctionne.
-5. `pb_tool.cfg` : renseigner `extra_dirs: model styles`.
+5. `pb_tool.cfg` (avant de déployer ou de créer un zip) : renseigner `extra_dirs: model styles` et ajouter `crs_utils.py` à `python_files` (constaté le 2026-11-30).
 6. `metadata.txt` ligne 42 : « Category of the plugin… » n'est pas commentée → ajouter `#` devant.
 
 ### Points de vigilance
