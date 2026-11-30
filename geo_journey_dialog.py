@@ -80,6 +80,11 @@ class GeoJourneyDialog(QtWidgets.QDialog, FORM_CLASS):
             print("Couche valide :", self.input_layer.isValid())
             self.stepmFieldComboBox.setLayer(self.input_layer)
             self.movementmFieldComboBox.setLayer(self.input_layer)
+            # Champ « mouvement » présélectionné s'il existe (majuscules ignorées)
+            fields = self.input_layer.fields()
+            movement_index = fields.lookupField('mouvement')
+            if movement_index != -1:
+                self.movementmFieldComboBox.setField(fields.at(movement_index).name())
             # SRC proposé : l'utilisateur peut le corriger dans la fenêtre
             self.crsmQgsProjectionSelectionWidget.setCrs(
                 suggest_crs(self.input_layer, project_crs=QgsProject.instance().crs()))
