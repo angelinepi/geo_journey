@@ -16,7 +16,7 @@
   - Une fois traité, retirer ce point de cette section.
 - **(noté le 2026-11-26) Vérifier le connecteur Notion** (`/mcp` → « claude.ai Notion »), lire la page Notion de référence, puis y ajouter :
   - la **méthode de création** de ce plugin, retrouvée dans l'historique Git : 1) chaîne de traitement dans le modeleur graphique ; 2) squelette généré par l'extension **Plugin Builder 3** (*Extensions → Plugin Builder → Plugin Builder 3*, 15/08, commit `5b2c5a7`) ; 3) copie du `.model3` dans `model/` ; 4) chargement direct du modèle avec `QgsProcessingModelAlgorithm().fromFile()` (pas d'export Python du modèle) ; 5) interface et `processing.run`.
-  - les fichiers générés par Plugin Builder et leur utilité : `Makefile` et `pb_tool.cfg` (déploiement / zip, doublons, à mettre à jour le jour du partage, garder un seul outil, plutôt pb_tool), `pylintrc` (réglages de Pylint, à garder), `test/`, `i18n/`, `help/`, `scripts/` (exemples types).
+  - les fichiers générés par Plugin Builder et leur utilité : `Makefile` et `pb_tool.cfg` (déploiement / zip, doublons, à mettre à jour le jour du partage, garder un seul outil, plutôt pb_tool), `pylintrc` (réglages de Pylint, facultatif et ancien ; non versionné depuis le 2026-11-30), `test/`, `i18n/`, `help/`, `scripts/` (exemples types).
 
 ## Le projet
 
@@ -59,7 +59,7 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 
 ## Avancement
 
-### Fait (au 2026-11-26)
+### Fait (au 2026-11-30)
 - Plugin généré avec Plugin Builder, chargé dans QGIS via `QGIS_PLUGINPATH`.
 - Interface : choix du fichier et combos des champs « étape » et « mouvement », remplies automatiquement à la sélection du fichier.
 - `run()` : chargement du modèle (`QgsProcessingModelAlgorithm.fromFile`), construction des paramètres, `processing.run(model, params)` avec `routes`/`stops` = `'TEMPORARY_OUTPUT'`, puis `print(result)`.
@@ -74,6 +74,7 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 - Fichiers vides `git` et `FETCH_HEAD` supprimés (résidus d'une commande mal tapée) ; `.gitignore` : `__pycache__/`, `.vscode/`.
 - Tests unitaires et d'intégration ajoutés (voir « Lancer les tests »).
 - Modifications du modèle faites en PyQGIS (`model.toFile`) : QGIS réécrit tout le fichier .model3 (ordre des attributs XML), d'où un gros diff.
+- 2026-11-30 : `pylintrc` retiré du suivi Git (`git rm --cached`) et ajouté au `.gitignore`, sans être supprimé du disque. Attention : sur les autres machines, le prochain `git pull` supprimera leur copie locale (en faire une copie avant si besoin). Il reste dans l'historique Git.
 
 ### À faire
 1. Tester le plugin depuis l'interface QGIS (SRC, styles, position des points).
