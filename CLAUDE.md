@@ -11,8 +11,7 @@
 ## À rappeler à l'utilisatrice en début de prochaine session
 
 - **(noté le 2026-11-26) Étiquettes numérotant les étapes des routes.** Lors de ses premiers essais de mise en forme, elle avait des étiquettes qui numérotaient chaque étape (route) entre deux points. Elle aimerait que le plugin applique directement ce genre de mise en forme. À étudier ensemble.
-  - Piste : c'est faisable. Les routes ont déjà un champ `step` (calculé par le modèle, `@row_number + 1`). Deux options : (1) ajouter l'étiquetage sur `step` dans `styles/arrows_routes_model_geojourney.qml` (le plus simple, rien à coder) ; (2) le régler en Python après `processing.run` (`QgsPalLayerSettings` + `QgsVectorLayerSimpleLabeling`), avec une case à cocher dans la fenêtre pour l'activer ou non.
-  - Lui demander si elle a encore son projet / style d'essai, pour reprendre son rendu.
+  - **Constat du 2026-11-30** : les étiquettes existent déjà et sont activées dans `styles/arrows_routes_model_geojourney.qml`, mais elles utilisent le champ `order`, absent des routes (le champ s'appelle `step`). Piste : remplacer `fieldName="order"` par `fieldName="step"`, puis vérifier le rendu dans QGIS. Case à cocher pour les activer ou non : facultative, plus tard.
   - Une fois traité, retirer ce point de cette section.
 - **(noté le 2026-11-26) Vérifier le connecteur Notion** (`/mcp` → « claude.ai Notion »), lire la page Notion de référence, puis y ajouter :
   - la **méthode de création** de ce plugin, retrouvée dans l'historique Git : 1) chaîne de traitement dans le modeleur graphique ; 2) squelette généré par l'extension **Plugin Builder 3** (*Extensions → Plugin Builder → Plugin Builder 3*, 15/08, commit `5b2c5a7`) ; 3) copie du `.model3` dans `model/` ; 4) chargement direct du modèle avec `QgsProcessingModelAlgorithm().fromFile()` (pas d'export Python du modèle) ; 5) interface et `processing.run`.
@@ -51,9 +50,9 @@ Document d'apprentissage (fonctionnement des plugins, leçons des bugs, check-li
 
 Depuis le dossier **parent** du plugin (`D:\REPO`), avec le Python de QGIS (PowerShell) :
 ```
-& "C:\Program Files\QGIS 3.44.8in\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
+& "C:\Program Files\QGIS 3.44.8bin\python-qgis-ltr.bat" -m unittest geo_journey.test.test_crs_utils geo_journey.test.test_model -v
 ```
-(22 tests OK au 2026-11-26. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
+(22 tests OK au 2026-11-30. Les messages `ERROR 1: sqlite3_get_table...` viennent de l'étape Packaging du modèle, sans conséquence.)
 `test_model.py` et `test_data_1_csv` ont besoin de `donnees_tests/data_1.csv`, qui n'est **pas versionné** (choix de l'utilisatrice) : sur une autre machine, copier le fichier ou ces tests échoueront.
 Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `test_init.py`...) n'ont pas été adaptés.
 
@@ -75,16 +74,24 @@ Les anciens tests générés par Plugin Builder (`test_geo_journey_dialog.py`, `
 - Tests unitaires et d'intégration ajoutés (voir « Lancer les tests »).
 - Modifications du modèle faites en PyQGIS (`model.toFile`) : QGIS réécrit tout le fichier .model3 (ordre des attributs XML), d'où un gros diff.
 - 2026-11-30 : `pylintrc` retiré du suivi Git (`git rm --cached`) et ajouté au `.gitignore`, sans être supprimé du disque. Attention : sur les autres machines, le prochain `git pull` supprimera leur copie locale (en faire une copie avant si besoin). Il reste dans l'historique Git.
+- 2026-11-30 (utilisatrice) : `Makefile` et `pb_tool.cfg` retirés du suivi Git, `category=Vector` dans `metadata.txt`, nouvelle icône.
+- 2026-11-30 : 6 routes sur 8 segments avec `data_1.csv`, c'est le résultat attendu : les trajets vers Birmingham et Annecy ont `mouvement = 0`.
+- 2026-11-30 : commande des tests réparée dans ce fichier (`\b` y était devenu un caractère invisible) ; 22 tests OK.
 
 ### À faire
-1. Tester le plugin depuis l'interface QGIS (SRC, styles, position des points).
-2. 2 segments non joignables sur 8 dans la jointure avec `data_1.csv` (6 routes) : comprendre si c'est voulu (lignes `mouvement = 0` ?).
-3. La combo « Movement » sélectionne par défaut le 1er champ (`ordre`) : présélectionner `mouvement` si le champ existe.
-3b. Les colonnes `x`/`y` sont figées dans le modèle : éventuellement les rendre paramétrables (combos X / Y).
-3c. Ajouter dans Qt Designer une combo pour le champ d'étiquette (`label_field`), et éventuellement un choix de style (jaune / bleu).
-4. Supprimer le code de débogage (`print` des paramètres du modèle) une fois que tout fonctionne.
-5. `pb_tool.cfg` (avant de déployer ou de créer un zip) : renseigner `extra_dirs: model styles` et ajouter `crs_utils.py` à `python_files` (constaté le 2026-11-30).
-6. `metadata.txt` ligne 42 : « Category of the plugin… » n'est pas commentée → ajouter `#` devant.
+(liste revue le 2026-11-30)
+1. Étiquettes des routes : `order` → `step` dans le style (voir « À rappeler »).
+2. Tester le plugin depuis l'interface QGIS (SRC, styles, étiquettes, position des points, nouvelle icône).
+3. **Bug : 0 route si l'étape ne suit pas 1, 2, 3…** (testé avec 10, 20, 30… : 9 arrêts, 0 route, sans erreur). Cause : la jointure compare `step` (numéro de ligne) à `step_2` (`ordre - 1`). À corriger dans le modèle, avec un test.
+4. Combo « Movement » : présélectionner `mouvement` si le champ existe (elle prend `ordre` par défaut).
+5. Fichier illisible : `run()` vérifie le chemin, mais pas `input_layer` (qui peut être `None`) → afficher un message. Faire de même s'il manque `x` ou `y`, et gérer les CSV à `;` (testé : erreur « X field "x" does not exist »).
+6. Champ d'étiquette : ajouter une combo ne suffit pas, car les styles des arrêts utilisent directement `etiquette` et `show_label` → à adapter aussi. Éventuellement, choix du style jaune / bleu.
+7. Noms des couches : le modèle renvoie « Joined layer » et « Reprojected » → les renommer. Ce sont des couches temporaires : décider s'il faut proposer de les enregistrer.
+8. Éventuellement, rendre les colonnes `x`/`y` paramétrables (combos X / Y).
+9. Supprimer les `print` de débogage (`geo_journey.py`, `geo_journey_dialog.py`).
+10. `metadata.txt` ligne 43 : « Category of the plugin… » n'est pas commentée → ajouter `#` devant (`category=Vector`, ligne 44, est correct).
+11. Fichiers locaux : `Makefile` et `pb_tool.cfg` ne sont plus suivis par Git (commit `4453f89`), mais sont encore sur le disque et absents du `.gitignore` → les ignorer ou les supprimer. `i18n/en.qm` est vide (0 octet, pas une traduction) → à supprimer. `icon_color.png` : décider s'il faut l'ajouter à Git.
+12. Avant de partager : choisir zip manuel ou `pb_tool` (dans ce cas, `extra_dirs: model styles` et `crs_utils.py` dans `python_files`), puis tester le zip sans `QGIS_PLUGINPATH`. Compléter le README, puis fusionner `feature/modeleur` → `develop` → `main`.
 
 ### Points de vigilance
 - Le SRC d'un CSV est celui de ses coordonnées, pas celui du projet : ne jamais utiliser le SRC du projet par défaut (cas réel : projet en 2154, CSV en degrés).
