@@ -26,6 +26,9 @@ import os
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
+from qgis.core import QgsVectorLayer, QgsProject, QgsCoordinateReferenceSystem
+
+from .crs_utils import suggest_crs, WGS84
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(
@@ -45,4 +48,44 @@ class GeoJourneyDialog(QtWidgets.QDialog, FORM_CLASS):
         # self.<objectname>, and you can use autoconnect slots - see
         # http://qt-project.org/doc/qt-4.8/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
+        self.input_layer = None
         self.setupUi(self)
+        self.crsmQgsProjectionSelectionWidget.setCrs(QgsCoordinateReferenceSystem(WGS84))
+        self.inputmQgsFileWidget.fileChanged.connect(self.update_fields)
+
+    def read_file(self, input_file : str) :
+
+        if os.path.splitext(input_file)[1].lower()  == '.csv' :
+            layer = QgsVectorLayer(f"file:///{input_file}?delimiter=,&detectTypes=yes", "input", "delimitedtext")
+        else :
+            layer = QgsVectorLayer(input_file, "input", "ogr")
+
+        if not layer.isValid():
+            print("Couche non chargée")
+            return None
+        else :
+            return layer
+
+    def update_fields(self, path : str ):
+        self.input_layer = self.read_file(path)
+
+        self.stepmFieldComboBox.setLayer(self.input_layer)
+        self.movementmFieldComboBox.setLayer(self.input_layer)
+
+        if self.input_layer is None :
+            self.stepmFieldComboBox.setLayer(None)
+            self.movementmFieldComboBox.setLayer(None)
+            return
+        else :
+            print("Couche valide :", self.input_layer.isValid())
+            self.stepmFieldComboBox.setLayer(self.input_layer)
+            self.movementmFieldComboBox.setLayer(self.input_layer)
+            # Champ « mouvement » présélectionné s'il existe (majuscules ignorées)
+            fields = self.input_layer.fields()
+            movement_index = fields.lookupField('mouvement')
+            if movement_index != -1:
+                self.movementmFieldComboBox.setField(fields.at(movement_index).name())
+            # SRC proposé : l'utilisateur peut le corriger dans la fenêtre
+            self.crsmQgsProjectionSelectionWidget.setCrs(
+                suggest_crs(self.input_layer, project_crs=QgsProject.instance().crs()))
+            return

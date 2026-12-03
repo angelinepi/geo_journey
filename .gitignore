@@ -1,2 +1,11 @@
-FETCH_HEAD
-git
+# Python / éditeur
+__pycache__/
+.vscode/
+
+# Réglages Pylint (fichier local, non versionné)
+/pylintrc
+
+#Il n'est indispensable que si tu utilises pb_tool pour copier le plugin ou créer un zip.
+/pb_tool.cfg
+
+/Makefile

@@ -22,9 +22,10 @@
  ***************************************************************************/
 """
 from qgis.PyQt.QtCore import QLocale, QTranslator, QCoreApplication
-from qgis.core import QgsSettings
+from qgis.core import QgsSettings, QgsProcessingModelAlgorithm, QgsProject
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
+import processing
 
 # Import the code for the dialog
 from .geo_journey_dialog import GeoJourneyDialog
@@ -66,6 +67,25 @@ class GeoJourney:
         # Must be set in initGui() to survive plugin reloads
         self.first_start = None
 
+        #Modeleur
+        self.model_path = os.path.join(
+            self.plugin_dir,
+            'model',
+            'geo_journey.model3'
+        )
+
+        #Styles
+        self.routes_styles = os.path.join(
+            self.plugin_dir,
+            'styles',
+            'arrows_routes_model_geojourney.qml'
+        )
+        self.stops_styles = os.path.join(
+            self.plugin_dir,
+            'styles',
+            'label_yellow_stops_model_geojourney.qml'
+        )
+
     # noinspection PyMethodMayBeStatic
     def tr(self, message):
         """Get the translation for a string using Qt translation API.
@@ -80,7 +100,6 @@ class GeoJourney:
         """
         # noinspection PyTypeChecker,PyArgumentList,PyCallByClass
         return QCoreApplication.translate('GeoJourney', message)
-
 
     def add_action(
         self,
@@ -162,13 +181,12 @@ class GeoJourney:
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
         self.add_action(
             icon_path,
-            text=self.tr(u'Génère des routes à partir de points'),
+            text=self.tr(u'GeoJourney : Génère des routes à partir de points'),
             callback=self.run,
             parent=self.iface.mainWindow())
 
         # will be set False in run()
         self.first_start = True
-
 
     def unload(self):
         """Removes the plugin menu item and icon from QGIS GUI."""
@@ -178,6 +196,12 @@ class GeoJourney:
                 action)
             self.iface.removeToolBarIcon(action)
 
+    def load_model(self):
+        """Charger le modeleur"""
+        model = QgsProcessingModelAlgorithm()
+        if not model.fromFile(self.model_path):
+            raise Exception( "Impossible de charger le modeleur : " + self.model_path)
+        return model
 
     def run(self):
         """Run method that performs all the real work"""
@@ -188,16 +212,39 @@ class GeoJourney:
             self.first_start = False
             self.dlg = GeoJourneyDialog()
 
-        # show the dialog
         self.dlg.show()
-        # Run the dialog event loop
         result = self.dlg.exec_()
-        # See if OK was pressed
         if result:
             input_file = self.dlg.inputmQgsFileWidget.filePath()
             if not input_file :
                 self.iface.messageBar().pushWarning("GeoJourney", "No source data selected.")
                 return
-            # Do something useful here - delete the line containing pass and
-            # substitute with your code.
-            pass
+
+            field_step = self.dlg.stepmFieldComboBox.currentField()
+            field_movement = self.dlg.movementmFieldComboBox.currentField()
+
+            model = self.load_model()
+
+            #DEBUGER :
+            print("Modeleur chargé :", model.name())
+            for param in model.parameterDefinitions():
+                print(
+                    param.name(),
+                    "->",
+                    param.description()
+                )
+
+            params = {
+                'journey_csv_file': self.dlg.input_layer,
+                'ordered_field_name_of_a_journey': field_step,
+                'booleen_field_name_for_movement': field_movement,
+                'input_crs': self.dlg.crsmQgsProjectionSelectionWidget.crs(),
+                'routes_qml_style_file': self.routes_styles,
+                'stops_qml_style_file': self.stops_styles,
+                'routes': 'TEMPORARY_OUTPUT',
+                'stops': 'TEMPORARY_OUTPUT',
+            }
+            result = processing.run(model, params)
+            print(result)
+            QgsProject.instance().addMapLayer(result['stops'])
+            QgsProject.instance().addMapLayer(result['routes'])
