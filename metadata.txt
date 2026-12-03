@@ -27,7 +27,6 @@ hasProcessingProvider=no
 tags=python
 
 homepage=https://github.com/angelinepi/geo_journey
-category=Plugins
 icon=icon.png
 # experimental flag
 experimental=True
