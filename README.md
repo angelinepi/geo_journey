@@ -1,32 +1,64 @@
-# GeoJourney QGIS plugin
-Repository for the experimental QGIS plugin GeoJourney
+# GeoJourney : extension QGIS
 
-## Building the plugin zip
+Ce guide s'adresse aux **personnes qui installent et utilisent** l'extension. L'avancement du projet et ce qui reste à faire sont dans [PLAN.md](PLAN.md).
 
-The zip that is shared or installed in QGIS (*Plugins → Manage and Install Plugins… → Install from ZIP*) is built with [pb_tool](https://github.com/jonah-sullivan/plugin_build_tool), a command-line tool. Do not zip the repository by hand: it contains tests, test data and development files that must not be shipped.
+GeoJourney transforme un fichier CSV décrivant un voyage en carte : les arrêts sont des points étiquetés, et les trajets entre eux sont des routes fléchées et numérotées dans l'ordre du voyage.
 
-pb_tool reads [pb_tool.cfg](pb_tool.cfg), which lists exactly what goes into the plugin.
+> Extension **expérimentale** (version 0.1).
 
-### Prerequisites
+## Installation
 
-- pb_tool: `pip install pb_tool` (any Python 3 environment works, QGIS is not needed to build the zip).
-- `zip` or `7z` on the `PATH`. On Windows, install [7-Zip](https://www.7-zip.org/) and add `C:\Program Files\7-Zip` to the `PATH`.
+1. Récupérer le fichier `geo_journey.zip`.
+2. Dans QGIS : *Extensions → Installer/Gérer les extensions… → Installer depuis un ZIP*.
+3. Choisir le fichier `geo_journey.zip`, puis cliquer sur « Installer l'extension ».
+4. Vérifier, dans l'onglet « Installées » de la même fenêtre, que « Geo Journey » est coché.
 
-### Build
+## Préparer le fichier CSV
 
-From the root of the repository:
+Le fichier doit utiliser la **virgule** comme séparateur et contenir une ligne par arrêt, avec les colonnes suivantes :
+
+| Colonne | Contenu |
+|---|---|
+| `x` | Longitude (ou X). Le nom de la colonne doit être exactement `x`. |
+| `y` | Latitude (ou Y). Le nom de la colonne doit être exactement `y`. |
+| colonne d'étape (nom libre, par exemple `ordre`) | Ordre de l'arrêt dans le voyage : 1, 2, 3… ou 10, 20, 30… Seul l'ordre compte. |
+| colonne de mouvement (nom libre, par exemple `mouvement`) | `1` : une route arrive à cet arrêt depuis le précédent. `0` : pas de route (par exemple le point de départ, ou un trajet à ne pas dessiner). |
+| `etiquette` | Texte affiché à côté de l'arrêt. |
+| `show_label` | `1` pour afficher l'étiquette, `0` pour la masquer. |
+
+Exemple :
 
 ```
-pb_tool validate
-pb_tool zip -n
+ordre,etiquette,mouvement,y,x,show_label
+1,Paris,0,48.866667,2.333333,1
+2,Biarritz,1,43.48333,-1.56667,1
+3,Bordeaux,1,44.837789,-0.57918,1
 ```
 
-- `validate` checks `pb_tool.cfg` and that a zip program is found.
-- `zip` first copies the plugin files into a build folder (`plugin_path` in `pb_tool.cfg`), then creates `geo_journey.zip` in the repository root.
-- `-n` skips the documentation build (the Sphinx help in `help/` is not written yet).
+## Utilisation
 
-The build folder must be **outside** any folder that QGIS loads plugins from (for example the folder set in `QGIS_PLUGINPATH`), otherwise QGIS will see the plugin twice. To use another folder without editing `pb_tool.cfg`: `pb_tool zip -n -p <folder>`.
+1. Ouvrir la fenêtre : *Extensions → Geo Journey → GeoJourney : Génère des routes à partir de points*, ou cliquer sur l'icône de l'extension dans la barre d'outils.
+2. **Source** : choisir le fichier CSV. Les listes de champs se remplissent automatiquement.
+3. **Step** : choisir la colonne d'étape.
+4. **Movement** : choisir la colonne de mouvement (une colonne nommée `mouvement` est proposée d'office si elle existe).
+5. **Coordinates CRS** : système de coordonnées des colonnes `x` et `y`. Il est proposé automatiquement (EPSG:4326 si les valeurs ressemblent à des degrés) ; le corriger si les coordonnées sont dans un autre système, par exemple en Lambert-93 (EPSG:2154).
+6. **Target CRS** : système de coordonnées des couches qui seront créées. Par défaut, c'est celui du projet en cours (ou Lambert-93, EPSG:2154, si le projet n'en a pas) ; le changer si besoin.
+7. Cliquer sur « OK ».
 
-### When adding files to the plugin
+## Résultat
 
-pb_tool only ships what is listed in `pb_tool.cfg`. A new Python file must be added to `python_files`, and a new folder to `extra_dirs`; otherwise it is silently left out of the zip and the installed plugin will fail.
+Deux couches sont ajoutées au projet, déjà mises en forme :
+
+- les **arrêts** (points étiquetés) ;
+- les **routes** (flèches numérotées dans l'ordre du voyage).
+
+Elles sont dans le système choisi dans « Target CRS », quel que soit le système des coordonnées du CSV.
+
+Ce sont des **couches temporaires** : elles disparaissent à la fermeture du projet. Pour les garder, faire un clic droit sur chaque couche → *Exporter → Sauvegarder les entités sous…*.
+
+## Limites connues
+
+- Les fichiers CSV séparés par des points-virgules (`;`) ne sont pas pris en charge.
+- Les colonnes de coordonnées doivent s'appeler `x` et `y`.
+- Si deux arrêts ont la même étape, les routes peuvent être fausses : vérifier que chaque étape est unique.
+- Les couches créées portent des noms peu parlants (« Joined layer », « Reprojected ») : les renommer au besoin (clic droit → *Renommer la couche*).

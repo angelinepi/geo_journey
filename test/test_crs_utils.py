@@ -10,7 +10,8 @@ start_qgis()
 
 from qgis.core import (QgsVectorLayer, QgsFeature, QgsCoordinateReferenceSystem)  # noqa: E402
 
-from geo_journey.crs_utils import coordinates_look_geographic, suggest_crs  # noqa: E402
+from geo_journey.crs_utils import (coordinates_look_geographic, suggest_crs,  # noqa: E402
+                                   default_target_crs)
 
 
 def table_layer(rows, fields='field=x:double&field=y:double', crs=None):
@@ -89,6 +90,19 @@ class SuggestCrsTest(unittest.TestCase):
                                'data_1', 'delimitedtext')
         self.assertTrue(layer.isValid())
         self.assertEqual(suggest_crs(layer).authid(), 'EPSG:4326')
+
+
+class DefaultTargetCrsTest(unittest.TestCase):
+
+    def test_project_crs_is_used(self):
+        project = QgsCoordinateReferenceSystem('EPSG:3857')
+        self.assertEqual(default_target_crs(project).authid(), 'EPSG:3857')
+
+    def test_invalid_project_crs_gives_lambert93(self):
+        self.assertEqual(default_target_crs(QgsCoordinateReferenceSystem()).authid(), 'EPSG:2154')
+
+    def test_no_project_crs_gives_lambert93(self):
+        self.assertEqual(default_target_crs(None).authid(), 'EPSG:2154')
 
 
 if __name__ == '__main__':

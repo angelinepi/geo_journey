@@ -29,31 +29,46 @@ def symbol_layer_types(symbol):
     return types
 
 
+def load_data_1():
+    path = os.path.join(TEST_DATA_DIR, 'data_1.csv').replace('\\', '/')
+    return QgsVectorLayer('file:///{}?delimiter=,&detectTypes=yes'.format(path),
+                          'data_1', 'delimitedtext')
+
+
+def run_model(model, csv, target_crs):
+    return processing.run(model, {
+        'journey_csv_file': csv,
+        'ordered_field_name_of_a_journey': 'ordre',
+        'booleen_field_name_for_movement': 'mouvement',
+        'label_field': 'etiquette',
+        'input_crs': QgsCoordinateReferenceSystem('EPSG:4326'),
+        'target_crs': QgsCoordinateReferenceSystem(target_crs),
+        'routes_qml_style_file': os.path.join(STYLES_DIR, 'arrows_routes_model_geojourney.qml'),
+        'stops_qml_style_file': os.path.join(STYLES_DIR, 'label_yellow_stops_model_geojourney.qml'),
+        'routes': 'TEMPORARY_OUTPUT',
+        'stops': 'TEMPORARY_OUTPUT',
+    })
+
+
 class ModelTest(unittest.TestCase):
+    """Cas de référence : SRC cible = Lambert-93 (EPSG:2154)."""
 
     @classmethod
     def setUpClass(cls):
         cls.model = QgsProcessingModelAlgorithm()
         assert cls.model.fromFile(MODEL_PATH), 'Modèle introuvable : ' + MODEL_PATH
-        path = os.path.join(TEST_DATA_DIR, 'data_1.csv').replace('\\', '/')
-        cls.csv = QgsVectorLayer('file:///{}?delimiter=,&detectTypes=yes'.format(path),
-                                 'data_1', 'delimitedtext')
-        cls.result = processing.run(cls.model, {
-            'journey_csv_file': cls.csv,
-            'ordered_field_name_of_a_journey': 'ordre',
-            'booleen_field_name_for_movement': 'mouvement',
-            'label_field': 'etiquette',
-            'input_crs': QgsCoordinateReferenceSystem('EPSG:4326'),
-            'routes_qml_style_file': os.path.join(STYLES_DIR, 'arrows_routes_model_geojourney.qml'),
-            'stops_qml_style_file': os.path.join(STYLES_DIR, 'label_yellow_stops_model_geojourney.qml'),
-            'routes': 'TEMPORARY_OUTPUT',
-            'stops': 'TEMPORARY_OUTPUT',
-        })
+        cls.csv = load_data_1()
+        cls.result = run_model(cls.model, cls.csv, 'EPSG:2154')
         cls.routes = cls.result['routes']
         cls.stops = cls.result['stops']
 
     def test_model_has_input_crs_parameter(self):
         param = self.model.parameterDefinition('input_crs')
+        self.assertIsNotNone(param)
+        self.assertEqual(param.type(), 'crs')
+
+    def test_model_has_target_crs_parameter(self):
+        param = self.model.parameterDefinition('target_crs')
         self.assertIsNotNone(param)
         self.assertEqual(param.type(), 'crs')
 
@@ -100,6 +115,42 @@ class ModelTest(unittest.TestCase):
 
     def test_stops_have_labels(self):
         self.assertTrue(self.stops.labelsEnabled())
+
+    def test_arrow_style_does_not_use_ellipsoidal_length(self):
+        """$length est en mètres (ellipsoïde), translate() en unités de la couche :
+        avec un SRC cible en degrés, la courbe des flèches partirait très loin."""
+        path = os.path.join(STYLES_DIR, 'arrows_routes_model_geojourney.qml')
+        with open(path, encoding='utf-8') as qml:
+            self.assertNotIn('$length', qml.read())
+
+
+class ModelTargetCrsTest(unittest.TestCase):
+    """SRC cible choisi par l'utilisateur : ici WGS 84 (EPSG:4326)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.model = QgsProcessingModelAlgorithm()
+        assert cls.model.fromFile(MODEL_PATH), 'Modèle introuvable : ' + MODEL_PATH
+        cls.csv = load_data_1()
+        cls.result = run_model(cls.model, cls.csv, 'EPSG:4326')
+        cls.routes = cls.result['routes']
+        cls.stops = cls.result['stops']
+
+    def test_outputs_in_target_crs(self):
+        self.assertEqual(self.stops.crs().authid(), 'EPSG:4326')
+        self.assertEqual(self.routes.crs().authid(), 'EPSG:4326')
+
+    def test_paris_is_at_the_right_place(self):
+        paris = [f for f in self.stops.getFeatures() if f['etiquette'] == 'Paris']
+        self.assertTrue(paris)
+        point = paris[0].geometry().asPoint()
+        self.assertAlmostEqual(point.x(), 2.333333, places=3)
+        self.assertAlmostEqual(point.y(), 48.866667, places=3)
+
+    def test_same_number_of_routes_as_in_lambert93(self):
+        lambert93 = run_model(self.model, self.csv, 'EPSG:2154')
+        self.assertEqual(self.routes.featureCount(), lambert93['routes'].featureCount())
+        self.assertEqual(self.stops.featureCount(), self.csv.featureCount())
 
 
 if __name__ == '__main__':

@@ -68,6 +68,7 @@ def run_model(layer, step_field='ordre'):
         'ordered_field_name_of_a_journey': step_field,
         'booleen_field_name_for_movement': 'mouvement',
         'input_crs': QgsCoordinateReferenceSystem('EPSG:4326'),
+        'target_crs': QgsCoordinateReferenceSystem('EPSG:2154'),
         'routes_qml_style_file': os.path.join(STYLES_DIR, 'arrows_routes_model_geojourney.qml'),
         'stops_qml_style_file': os.path.join(STYLES_DIR, 'label_yellow_stops_model_geojourney.qml'),
         'routes': 'TEMPORARY_OUTPUT',

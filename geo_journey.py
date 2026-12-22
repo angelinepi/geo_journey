@@ -239,6 +239,7 @@ class GeoJourney:
                 'ordered_field_name_of_a_journey': field_step,
                 'booleen_field_name_for_movement': field_movement,
                 'input_crs': self.dlg.crsmQgsProjectionSelectionWidget.crs(),
+                'target_crs': self.dlg.targetCrsmQgsProjectionSelectionWidget.crs(),
                 'routes_qml_style_file': self.routes_styles,
                 'stops_qml_style_file': self.stops_styles,
                 'routes': 'TEMPORARY_OUTPUT',

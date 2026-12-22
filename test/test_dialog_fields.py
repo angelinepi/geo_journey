@@ -48,6 +48,24 @@ class DialogFieldsTest(unittest.TestCase):
         self.assertIn(self.dialog.movementmFieldComboBox.currentField(),
                       self.dialog.input_layer.fields().names())
 
+    def test_target_crs_is_prefilled(self):
+        """Le SRC cible est pré-rempli (SRC du projet, ou EPSG:2154 sans projet)."""
+        crs = self.dialog.targetCrsmQgsProjectionSelectionWidget.crs()
+        self.assertTrue(crs.isValid())
+
+    def test_target_crs_follows_project_crs(self):
+        from qgis.core import QgsProject, QgsCoordinateReferenceSystem
+        project = QgsProject.instance()
+        old_crs = project.crs()
+        try:
+            project.setCrs(QgsCoordinateReferenceSystem('EPSG:3857'))
+            dialog = GeoJourneyDialog()
+            self.assertEqual(dialog.targetCrsmQgsProjectionSelectionWidget.crs().authid(),
+                             'EPSG:3857')
+            dialog.deleteLater()
+        finally:
+            project.setCrs(old_crs)
+
     def test_preselected_when_changing_file(self):
         self.open_csv('d.csv', 'ordre,etiquette,deplacement,y,x')
         self.open_csv('e.csv', 'ordre,etiquette,mouvement,y,x')

@@ -7,11 +7,15 @@ Le SRC proposé à l'utilisateur est, dans l'ordre :
 3. le SRC du projet, sinon ;
 4. EPSG:4326 en dernier recours.
 L'utilisateur peut toujours le modifier dans la fenêtre du plugin.
+
+Le SRC cible (celui des couches produites) proposé est celui du projet,
+ou EPSG:2154 si le projet n'en a pas (voir default_target_crs).
 """
 
 from qgis.core import QgsCoordinateReferenceSystem
 
 WGS84 = 'EPSG:4326'
+LAMBERT93 = 'EPSG:2154'
 
 
 def coordinates_look_geographic(layer, x_field='x', y_field='y'):
@@ -48,3 +52,10 @@ def suggest_crs(layer, x_field='x', y_field='y', project_crs=None):
     if project_crs is not None and project_crs.isValid():
         return project_crs
     return QgsCoordinateReferenceSystem(WGS84)
+
+
+def default_target_crs(project_crs=None):
+    """Propose le SRC des couches produites : celui du projet, sinon EPSG:2154."""
+    if project_crs is not None and project_crs.isValid():
+        return project_crs
+    return QgsCoordinateReferenceSystem(LAMBERT93)
