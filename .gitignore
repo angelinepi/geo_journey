@@ -2,8 +2,10 @@
 __pycache__/
 .vscode/
 archives/
+donnees_tests/
+.claude
+CLAUDE.md
 
 # Réglages Pylint (fichier local, non versionné)
 /pylintrc
-
 /Makefile

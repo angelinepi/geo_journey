@@ -1,6 +1,6 @@
 # GeoJourney : extension QGIS
 
-Ce guide s'adresse aux **personnes qui installent et utilisent** l'extension. L'avancement du projet et ce qui reste à faire sont dans [PLAN.md](PLAN.md).
+Ce guide s'adresse aux **personnes qui installent et utilisent** l'extension. L'avancement du projet et ce qui reste à faire sont dans [PLAN.md](PLAN.md) ; pour contribuer au code, voir [ARCHITECTURE.md](ARCHITECTURE.md).
 
 GeoJourney transforme un fichier CSV décrivant un voyage en carte : les arrêts sont des points étiquetés, et les trajets entre eux sont des routes fléchées et numérotées dans l'ordre du voyage.
 
