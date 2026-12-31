@@ -48,6 +48,16 @@ class DialogFieldsTest(unittest.TestCase):
         self.assertIn(self.dialog.movementmFieldComboBox.currentField(),
                       self.dialog.input_layer.fields().names())
 
+    def test_labels_are_in_french_by_default(self):
+        """Sans traduction chargée, la fenêtre affiche les textes sources (français)."""
+        self.assertEqual(self.dialog.windowTitle(), 'GeoJourney')
+        self.assertEqual(self.dialog.inputgroupBox.title(), "Données d'entrée")
+        self.assertEqual(self.dialog.label.text(), 'Fichier source')
+        self.assertEqual(self.dialog.label_2.text(), 'Étape')
+        self.assertEqual(self.dialog.label_3.text(), 'Mouvement')
+        self.assertEqual(self.dialog.label_4.text(), 'SRC des coordonnées')
+        self.assertEqual(self.dialog.label_5.text(), 'SRC cible')
+
     def test_target_crs_is_prefilled(self):
         """Le SRC cible est pré-rempli (SRC du projet, ou EPSG:2154 sans projet)."""
         crs = self.dialog.targetCrsmQgsProjectionSelectionWidget.crs()
