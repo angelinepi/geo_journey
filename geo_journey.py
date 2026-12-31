@@ -219,7 +219,8 @@ class GeoJourney:
         if result:
             input_file = self.dlg.inputmQgsFileWidget.filePath()
             if not input_file :
-                self.iface.messageBar().pushWarning("GeoJourney", "No source data selected.")
+                self.iface.messageBar().pushWarning(
+                    "GeoJourney", self.tr("Aucun fichier source sélectionné."))
                 return
 
             field_step = self.dlg.stepmFieldComboBox.currentField()
