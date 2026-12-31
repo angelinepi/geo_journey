@@ -47,12 +47,14 @@ class GeoJourney:
         self.iface = iface
         # initialize plugin directory
         self.plugin_dir = os.path.dirname(__file__)
-        # initialize locale
+        # Traduction : les textes sources sont en français. Si QGIS est dans
+        # une autre langue et que i18n/geo_journey_<langue>.qm existe (ex. en),
+        # ce fichier est chargé ; sinon, le français s'affiche.
         locale = QgsSettings().value('locale/userLocale', QLocale().name())[0:2]
         locale_path = os.path.join(
             self.plugin_dir,
             'i18n',
-            '{}.qm'.format(locale))
+            'geo_journey_{}.qm'.format(locale))
 
         if os.path.exists(locale_path):
             self.translator = QTranslator()

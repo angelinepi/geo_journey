@@ -6,12 +6,16 @@
 [general]
 name=Geo Journey
 qgisMinimumVersion=3.0
-description=Ce plugin génère des routes à partir de points et créer une carte de voyage
+description=Generates routes between the stops of a journey (CSV file) and creates a travel map
+description[fr]=Génère des routes entre les étapes d'un voyage (fichier CSV) et crée une carte de voyage
 version=0.1
 author=Angéline Pinilo
 email=angeline.pinilo@gmail.com
 
-about=Ce plugin génère des routes à partir de points et créer une carte de voyage
+# Base fields (description, about, tags) in English: required by plugins.qgis.org.
+# The [fr] variants are shown by the plugin manager when QGIS is in French.
+about=From a CSV file listing the stops of a journey (x/y coordinates, step, movement, label), the plugin draws the stops and numbered arrows between them, already styled, in the coordinate reference system of your choice.
+about[fr]=À partir d'un fichier CSV listant les étapes d'un voyage (coordonnées x/y, étape, mouvement, étiquette), l'extension dessine les arrêts et des flèches numérotées entre eux, déjà mises en forme, dans le système de coordonnées de votre choix.
 
 tracker=https://github.com/angelinepi/geo_journey
 repository=https://github.com/angelinepi/geo_journey

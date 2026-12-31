@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Geo Journey</string>
+   <string>GeoJourney</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="1" column="1">
@@ -39,13 +39,13 @@
       </size>
      </property>
      <property name="title">
-      <string>Input Data</string>
+      <string>Données d'entrée</string>
      </property>
      <layout class="QGridLayout" name="gridLayout_2">
       <item row="0" column="0">
        <widget class="QLabel" name="label">
         <property name="text">
-         <string>Source</string>
+         <string>Fichier source</string>
         </property>
        </widget>
       </item>
@@ -62,14 +62,14 @@
       <item row="1" column="0">
        <widget class="QLabel" name="label_2">
         <property name="text">
-         <string>Step</string>
+         <string>Étape</string>
         </property>
        </widget>
       </item>
       <item row="2" column="0">
        <widget class="QLabel" name="label_3">
         <property name="text">
-         <string>Movement</string>
+         <string>Mouvement</string>
         </property>
        </widget>
       </item>
@@ -82,7 +82,7 @@
       <item row="3" column="0">
        <widget class="QLabel" name="label_4">
         <property name="text">
-         <string>Coordinates CRS</string>
+         <string>SRC des coordonnées</string>
         </property>
        </widget>
       </item>
@@ -92,7 +92,7 @@
       <item row="4" column="0">
        <widget class="QLabel" name="label_5">
         <property name="text">
-         <string>Target CRS</string>
+         <string>SRC cible</string>
         </property>
        </widget>
       </item>
