@@ -202,7 +202,7 @@ class GeoJourney:
         """Charger le modeleur"""
         model = QgsProcessingModelAlgorithm()
         if not model.fromFile(self.model_path):
-            raise Exception( "Impossible de charger le modeleur : " + self.model_path)
+            raise Exception(self.tr("Impossible de charger le modèle : ") + self.model_path)
         return model
 
     def run(self):
