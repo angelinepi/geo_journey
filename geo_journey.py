@@ -247,5 +247,8 @@ class GeoJourney:
             }
             result = processing.run(model, params)
             print(result)
+            # Le modèle nomme ses couches « Reprojected » et « Joined layer »
+            result['stops'].setName(self.tr("Arrêts"))
+            result['routes'].setName(self.tr("Routes"))
             QgsProject.instance().addMapLayer(result['stops'])
             QgsProject.instance().addMapLayer(result['routes'])

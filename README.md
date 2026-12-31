@@ -37,22 +37,24 @@ ordre,etiquette,mouvement,y,x,show_label
 
 ## Utilisation
 
-1. Ouvrir la fenêtre : *Extensions → Geo Journey → GeoJourney : Génère des routes à partir de points*, ou cliquer sur l'icône de l'extension dans la barre d'outils.
-2. **Source** : choisir le fichier CSV. Les listes de champs se remplissent automatiquement.
-3. **Step** : choisir la colonne d'étape.
-4. **Movement** : choisir la colonne de mouvement (une colonne nommée `mouvement` est proposée d'office si elle existe).
-5. **Coordinates CRS** : système de coordonnées des colonnes `x` et `y`. Il est proposé automatiquement (EPSG:4326 si les valeurs ressemblent à des degrés) ; le corriger si les coordonnées sont dans un autre système, par exemple en Lambert-93 (EPSG:2154).
-6. **Target CRS** : système de coordonnées des couches qui seront créées. Par défaut, c'est celui du projet en cours (ou Lambert-93, EPSG:2154, si le projet n'en a pas) ; le changer si besoin.
+L'interface est en français. Si QGIS est réglé en anglais, elle s'affiche en anglais (les libellés anglais sont indiqués entre parenthèses).
+
+1. Ouvrir la fenêtre : *Extensions → GeoJourney → Générer les routes d'un voyage*, ou cliquer sur l'icône de l'extension dans la barre d'outils.
+2. **Fichier source** (*Source file*) : choisir le fichier CSV. Les listes de champs se remplissent automatiquement.
+3. **Étape** (*Step*) : choisir la colonne d'étape.
+4. **Mouvement** (*Movement*) : choisir la colonne de mouvement (une colonne nommée `mouvement` est proposée d'office si elle existe).
+5. **SRC des coordonnées** (*Coordinates CRS*) : système de coordonnées des colonnes `x` et `y`. Il est proposé automatiquement (EPSG:4326 si les valeurs ressemblent à des degrés) ; le corriger si les coordonnées sont dans un autre système, par exemple en Lambert-93 (EPSG:2154).
+6. **SRC cible** (*Target CRS*) : système de coordonnées des couches qui seront créées. Par défaut, c'est celui du projet en cours (ou Lambert-93, EPSG:2154, si le projet n'en a pas) ; le changer si besoin.
 7. Cliquer sur « OK ».
 
 ## Résultat
 
 Deux couches sont ajoutées au projet, déjà mises en forme :
 
-- les **arrêts** (points étiquetés) ;
-- les **routes** (flèches numérotées dans l'ordre du voyage).
+- **Arrêts** (*Stops*) : les points étiquetés ;
+- **Routes** : les flèches numérotées dans l'ordre du voyage.
 
-Elles sont dans le système choisi dans « Target CRS », quel que soit le système des coordonnées du CSV.
+Elles sont dans le système choisi dans « SRC cible », quel que soit le système des coordonnées du CSV.
 
 Ce sont des **couches temporaires** : elles disparaissent à la fermeture du projet. Pour les garder, faire un clic droit sur chaque couche → *Exporter → Sauvegarder les entités sous…*.
 
@@ -61,4 +63,3 @@ Ce sont des **couches temporaires** : elles disparaissent à la fermeture du pro
 - Les fichiers CSV séparés par des points-virgules (`;`) ne sont pas pris en charge.
 - Les colonnes de coordonnées doivent s'appeler `x` et `y`.
 - Si deux arrêts ont la même étape, les routes peuvent être fausses : vérifier que chaque étape est unique.
-- Les couches créées portent des noms peu parlants (« Joined layer », « Reprojected ») : les renommer au besoin (clic droit → *Renommer la couche*).
