@@ -63,7 +63,7 @@ class GeoJourney:
 
         # Declare instance attributes
         self.actions = []
-        self.menu = self.tr(u'&Geo Journey')
+        self.menu = self.tr(u'&GeoJourney')
 
         # Check if plugin was started the first time in current QGIS session
         # Must be set in initGui() to survive plugin reloads
@@ -183,7 +183,7 @@ class GeoJourney:
         icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
         self.add_action(
             icon_path,
-            text=self.tr(u'GeoJourney : Génère des routes à partir de points'),
+            text=self.tr(u'Générer les routes d\'un voyage'),
             callback=self.run,
             parent=self.iface.mainWindow())
 
@@ -194,7 +194,7 @@ class GeoJourney:
         """Removes the plugin menu item and icon from QGIS GUI."""
         for action in self.actions:
             self.iface.removePluginMenu(
-                self.tr(u'&Geo Journey'),
+                self.menu,
                 action)
             self.iface.removeToolBarIcon(action)
 
