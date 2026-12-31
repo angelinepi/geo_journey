@@ -14,13 +14,15 @@ __copyright__ = 'Copyright 2026, Angéline Pinilo'
 
 import unittest
 
-from qgis.core import Qgis
-from qgis.PyQt.QtWidgets import QDialogButtonBox, QDialog
+from .qgis_setup import start_qgis
 
-from geo_journey_dialog import GeoJourneyDialog
+# QGIS doit démarrer avant d'importer la fenêtre (chargement du .ui)
+start_qgis()
 
-from utilities import get_qgis_app
-QGIS_APP = get_qgis_app()
+from qgis.core import Qgis  # noqa: E402
+from qgis.PyQt.QtWidgets import QDialogButtonBox, QDialog  # noqa: E402
+
+from geo_journey.geo_journey_dialog import GeoJourneyDialog  # noqa: E402
 
 if Qgis.QGIS_VERSION_INT >= 40000:
     OK_BUTTON = QDialogButtonBox.StandardButton.Ok
